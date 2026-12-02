@@ -1,12 +1,17 @@
-const C = 'centrala-v3';
+// sw.js — Service Worker dla Centrala Mikołaja (PWA offline)
+// Wgraj obok index.html, manifest.webmanifest, icon.svg.
+// Przy aktualizacji index.html podbij C na 'centrala-v5', inaczej tablet zostanie na starej kopii.
+const C = 'centrala-v4';
+
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(C)
-      .then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'])
+      .then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])
         .catch(() => c.addAll(['./'])))
       .then(() => self.skipWaiting())
   );
 });
+
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
@@ -14,6 +19,7 @@ self.addEventListener('activate', e => {
       .then(() => self.clients.claim())
   );
 });
+
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
