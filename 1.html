@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="midnight">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070b1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CENTRALA MIKOŁAJA — Terminal Restartu</title>
+<style>
+/* ============================================================
+   PALETA — wywiedziona z tematu: noc, gwiazda, alarm, mróz
+   ============================================================ */
+:root{
+  --void:#05081a; --deep:#0a1030; --field:#111a44; --surface:#16204f;
+  --raise:#1d2a63; --line:#2b3a7d;
+  --gold:#ffb020; --gold-hot:#ffd76a; --red:#ff2d4b; --green:#35f0a0;
+  --cyan:#48d8ff; --magenta:#ff4fd8;
+  --cream:#f7f1e4; --slate:#93a4cf; --dim:#5f6f9e;
+  --ok:var(--green); --warn:var(--gold); --bad:var(--red); --info:var(--cyan);
+  --glow-a:rgba(255,176,32,.45); --glow-b:rgba(72,216,255,.30);
+  --aurora-1:#2a1b6b; --aurora-2:#0d4a6b; --aurora-3:#6b1b52;
+  --key:#1a2456; --key-hi:#25336f;
+  --radius:16px; --shadow:0 24px 60px -20px rgba(0,0,0,.85);
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+  --disp:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+:root[data-theme="aurora"]{
+  --void:#03110f; --deep:#06201d; --field:#0a312c; --surface:#0e3d36;
+  --raise:#134b42; --line:#1c6355;
+  --gold:#7dffc4; --gold-hot:#c9ffe6; --red:#ff4d6d; --green:#5cff9d;
+  --cyan:#59e8ff; --magenta:#ff6ae0;
+  --cream:#eafff6; --slate:#8fc4b6; --dim:#5b8b80;
+  --glow-a:rgba(125,255,196,.40); --glow-b:rgba(255,106,224,.28);
+  --aurora-1:#0b4a3f; --aurora-2:#123a6b; --aurora-3:#5c1b52;
+  --key:#0f3b34; --key-hi:#175046;
+}
+:root[data-theme="ember"]{
+  --void:#150507; --deep:#26090c; --field:#3a1013; --surface:#4a1618;
+  --raise:#5c1e1e; --line:#7a2c26;
+  --gold:#ffa42b; --gold-hot:#ffd591; --red:#ff3b30; --green:#9fe870;
+  --cyan:#ffb37a; --magenta:#ff6b9d;
+  --cream:#fff3e6; --slate:#d3a58c; --dim:#9a6f5c;
+  --glow-a:rgba(255,164,43,.48); --glow-b:rgba(255,59,48,.28);
+  --aurora-1:#6b2109; --aurora-2:#6b0f2a; --aurora-3:#4a1b06;
+  --key:#48181a; --key-hi:#5f2320;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  background:var(--void); color:var(--cream); font-family:var(--disp);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  touch-action:manipulation; position:fixed; inset:0;
+}
+/* ---------- tło warstwowe ---------- */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+.aur{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55;mix-blend-mode:screen;will-change:transform}
+.a1{width:70vmax;height:70vmax;left:-22vmax;top:-26vmax;background:radial-gradient(circle at 40% 40%,var(--aurora-1),transparent 68%);animation:drift1 34s ease-in-out infinite}
+.a2{width:62vmax;height:62vmax;right:-20vmax;top:-14vmax;background:radial-gradient(circle at 55% 45%,var(--aurora-2),transparent 66%);animation:drift2 44s ease-in-out infinite}
+.a3{width:78vmax;height:56vmax;left:12vmax;bottom:-30vmax;background:radial-gradient(circle at 50% 50%,var(--aurora-3),transparent 70%);animation:drift3 52s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(8vmax,6vmax,0) scale(1.14)}}
+@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.06)}50%{transform:translate3d(-7vmax,9vmax,0) scale(.92)}}
+@keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vmax,-7vmax,0) scale(1.12)}}
+#grain{position:absolute;inset:-50%;opacity:.16;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  animation:grain 7s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-2%)}80%{transform:translate(3%,1%)}100%{transform:translate(0,0)}}
+#scan{position:absolute;inset:0;pointer-events:none;opacity:.20;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.055) 0 1px,transparent 1px 3px)}
+#snow{position:fixed;inset:0;z-index:1;pointer-events:none}
+#vig{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 42%,transparent 40%,rgba(0,0,0,.62) 100%)}
+#dimmer{position:fixed;inset:0;z-index:60;pointer-events:none;background:#000;opacity:0;transition:opacity .3s}
+
+/* ---------- szkielet ---------- */
+#app{position:relative;z-index:5;height:100%;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+/* ---------- pasek górny ---------- */
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;
+  border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(10,16,48,.86),rgba(10,16,48,.42));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;cursor:pointer;flex:0 0 auto}
+.mark{width:38px;height:38px;flex:0 0 auto;filter:drop-shadow(0 0 10px var(--glow-a))}
+.mark .ray{transform-origin:50% 50%;animation:spin 26s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btxt b{display:block;font-size:14px;letter-spacing:.16em;font-weight:800}
+.btxt span{display:block;font-size:10px;letter-spacing:.26em;color:var(--slate);font-family:var(--mono)}
+.hgap{flex:1 1 auto}
+.chip{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(29,42,99,.5);font-family:var(--mono);font-size:12px;letter-spacing:.08em;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blip 1.5s ease-in-out infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.28}}
+.chip.on .dot{background:var(--green);box-shadow:0 0 10px var(--green)}
+#clock{font-size:19px;font-weight:700;font-family:var(--mono);letter-spacing:.06em;color:var(--gold)}
+#clock.warn{color:var(--gold-hot);animation:pulse 1s ease-in-out infinite}
+#clock.crit{color:var(--red);animation:pulse .5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.ibtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--key);
+  color:var(--cream);display:grid;place-items:center;cursor:pointer;transition:.16s;flex:0 0 auto}
+.ibtn:hover{background:var(--key-hi);border-color:var(--gold);transform:translateY(-1px)}
+.ibtn:active{transform:scale(.94)}
+.ibtn.off{color:var(--dim)}
+.ibtn svg{width:19px;height:19px}
+
+/* ---------- główny terminal ---------- */
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(12px,2.2vh,26px);padding:clamp(12px,2.4vh,26px) 16px;overflow:auto;min-height:0}
+.card{width:min(920px,100%);border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(165deg,rgba(22,32,79,.92),rgba(10,16,48,.94));
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06);
+  padding:clamp(16px,3vh,30px);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(700px 200px at 50% -10%,var(--glow-a),transparent 70%);opacity:.5}
+.card.err{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
+.eyebrow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.eyebrow h1{font-size:clamp(15px,2.3vw,20px);letter-spacing:.2em;font-weight:800}
+.eyebrow h1 em{font-style:normal;color:var(--gold)}
+.att{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--slate)}
+.pips{display:flex;gap:5px}
+.pip{width:13px;height:13px;border-radius:4px;border:1.5px solid var(--green);background:var(--green);
+  box-shadow:0 0 9px rgba(53,240,160,.55);transition:.25s}
+.pip.used{background:transparent;border-color:var(--line);box-shadow:none}
+.pip.last{border-color:var(--red);background:var(--red);box-shadow:0 0 10px var(--red);animation:pulse .9s infinite}
+
+.slots{position:relative;display:grid;grid-template-columns:repeat(9,1fr);gap:clamp(5px,.9vw,10px);margin-bottom:6px}
+.slot{aspect-ratio:3/4;border-radius:12px;border:1.5px solid var(--line);
+  background:linear-gradient(180deg,rgba(5,8,26,.85),rgba(17,26,68,.7));
+  display:grid;place-items:center;position:relative;transition:.2s;min-height:52px}
+.slot .ch{font-family:var(--mono);font-size:clamp(19px,3.4vw,32px);font-weight:700;color:var(--gold-hot);
+  text-shadow:0 0 16px var(--glow-a);animation:pop .22s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.slot .idx{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-family:var(--mono);
+  font-size:9px;color:var(--dim);letter-spacing:.1em}
+.slot.empty::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--dim);opacity:.5}
+.slot.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,176,32,.14),0 0 22px -4px var(--glow-a)}
+.slot.active::before{content:"";position:absolute;bottom:9px;width:52%;height:2px;background:var(--gold);animation:pulse 1.05s infinite}
+.slot.bad{border-color:var(--red);box-shadow:0 0 20px -4px var(--red)}
+.slot.good{border-color:var(--green);box-shadow:0 0 20px -4px var(--green)}
+
+.msg{position:relative;min-height:26px;text-align:center;font-family:var(--mono);font-size:12.5px;
+  letter-spacing:.1em;color:var(--slate);margin:12px 0 4px;transition:.2s}
+.msg.bad{color:var(--red)}.msg.good{color:var(--green)}.msg.warn{color:var(--gold)}
+
+/* ---------- klawiatura ---------- */
+.pad{width:min(920px,100%);display:flex;flex-direction:column;gap:8px}
+.row{display:grid;gap:clamp(4px,.7vw,8px)}
+.row.dig{grid-template-columns:repeat(10,1fr)}
+.row.let{grid-template-columns:repeat(9,1fr)}
+.row.act{grid-template-columns:1fr 2fr}
+.key{border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,var(--key-hi),var(--key));
+  color:var(--cream);font-family:var(--mono);font-size:clamp(14px,2vw,19px);font-weight:700;
+  padding:clamp(9px,1.5vh,15px) 0;cursor:pointer;position:relative;overflow:hidden;transition:transform .09s,background .14s,border-color .14s;
+  box-shadow:0 3px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
+.key:hover{border-color:var(--gold);background:linear-gradient(180deg,var(--raise),var(--key-hi))}
+.key:active,.key.hit{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.4),inset 0 0 20px var(--glow-a);border-color:var(--gold)}
+.key.wide{font-size:clamp(12px,1.6vw,15px);letter-spacing:.16em}
+.key.del{color:var(--cyan)}
+.key.clr{color:var(--slate)}
+.key.go{background:linear-gradient(180deg,var(--gold),#e08c07);color:#1a1000;border-color:var(--gold-hot);
+  text-shadow:none;font-weight:900}
+.key.go:hover{background:linear-gradient(180deg,var(--gold-hot),var(--gold))}
+.key.go:disabled{opacity:.34;cursor:not-allowed;filter:grayscale(.6)}
+.ripple{position:absolute;border-radius:50%;background:var(--gold-hot);opacity:.45;transform:scale(0);
+  animation:rip .5s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(3.4);opacity:0}}
+
+.hint{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-align:center;padding-bottom:6px}
+
+/* ---------- nakładki ---------- */
+.ov{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:20px;
+  background:rgba(3,5,16,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:auto}
+.ov.show{display:grid;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{width:min(760px,100%);border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(165deg,var(--surface),var(--deep));box-shadow:var(--shadow);
+  padding:clamp(18px,3vh,32px);position:relative;max-height:92vh;overflow:auto}
+
+/* sukces */
+#win .panel{text-align:center;border-color:var(--green);
+  background:linear-gradient(165deg,rgba(14,60,44,.96),rgba(5,20,16,.97))}
+#winStar{width:min(210px,44vw);height:min(210px,44vw);margin:0 auto 6px;display:block;
+  filter:drop-shadow(0 0 42px var(--glow-a))}
+#winStar .core{animation:ignite 2.6s ease-in-out infinite}
+@keyframes ignite{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.82;transform:scale(1.06)}}
+#winStar .beam{transform-origin:50% 50%;animation:spin 18s linear infinite}
+.win-h{font-size:clamp(26px,5.6vw,50px);font-weight:900;letter-spacing:.14em;color:var(--green);
+  text-shadow:0 0 34px rgba(53,240,160,.6);margin-bottom:6px}
+.win-s{font-family:var(--mono);font-size:13px;letter-spacing:.22em;color:var(--cream);opacity:.86;margin-bottom:18px}
+.win-code{font-family:var(--mono);font-size:clamp(20px,4vw,32px);letter-spacing:.34em;color:var(--gold-hot);
+  padding:12px 18px;border:1px dashed var(--gold);border-radius:14px;display:inline-block;margin-bottom:16px;
+  background:rgba(255,176,32,.07)}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:9px 15px;background:rgba(0,0,0,.28);min-width:104px}
+.stat b{display:block;font-family:var(--mono);font-size:19px;color:var(--cyan)}
+.stat span{font-size:9.5px;letter-spacing:.18em;color:var(--slate);font-family:var(--mono)}
+
+/* blokada */
+#lock .panel{text-align:center;border-color:var(--red);
+  background:linear-gradient(165deg,rgba(70,10,22,.96),rgba(22,4,8,.97))}
+#lock.show{animation:alarm 1.5s ease-in-out infinite}
+@keyframes alarm{0%,100%{background:rgba(30,3,8,.92)}50%{background:rgba(70,6,16,.92)}}
+.lock-h{font-size:clamp(22px,4.6vw,40px);font-weight:900;letter-spacing:.16em;color:var(--red);
+  text-shadow:0 0 30px rgba(255,45,75,.65);margin:10px 0 8px}
+#lockTime{font-family:var(--mono);font-size:clamp(44px,11vw,86px);font-weight:800;color:var(--cream);
+  letter-spacing:.06em;line-height:1;margin:12px 0}
+.lock-s{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--slate);line-height:1.9}
+.siren{width:64px;height:64px;margin:0 auto;filter:drop-shadow(0 0 22px var(--red));animation:pulse .8s infinite}
+
+/* panel organizatora */
+.adm-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;
+  padding-bottom:12px;border-bottom:1px solid var(--line)}
+.adm-h h2{font-size:15px;letter-spacing:.2em;font-weight:800}
+.adm-h p{font-family:var(--mono);font-size:10px;color:var(--slate);letter-spacing:.14em;margin-top:3px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fld{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:rgba(5,8,26,.5)}
+.fld>label{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--slate);margin-bottom:9px}
+.fld>label b{color:var(--gold);font-size:13px}
+input[type=text],input[type=password],input[type=number],select{
+  width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--void);color:var(--cream);font-family:var(--mono);font-size:15px;letter-spacing:.16em;outline:none}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,176,32,.13)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--cream);border:3px solid var(--gold);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--cream);
+  border:3px solid var(--gold);cursor:pointer}
+.btn{padding:10px 15px;border-radius:11px;border:1px solid var(--line);background:var(--key);
+  color:var(--cream);font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;cursor:pointer;transition:.15s;font-weight:700}
+.btn:hover{background:var(--key-hi);border-color:var(--gold);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,var(--gold),#dd8b06);color:#1a1000;border-color:var(--gold-hot)}
+.btn.red{border-color:var(--red);color:var(--red)}
+.btn.red:hover{background:rgba(255,45,75,.16)}
+.btn.green{border-color:var(--green);color:var(--green)}
+.btn.green:hover{background:rgba(53,240,160,.14)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.sw{display:flex;align-items:center;gap:11px;cursor:pointer}
+.sw input{display:none}
+.track{width:48px;height:26px;border-radius:99px;background:var(--void);border:1px solid var(--line);
+  position:relative;transition:.22s;flex:0 0 auto}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:var(--dim);transition:.22s}
+.sw input:checked+.track{background:rgba(53,240,160,.2);border-color:var(--green)}
+.sw input:checked+.track::after{left:24px;background:var(--green);box-shadow:0 0 12px var(--green)}
+.sw span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--cream)}
+.sect{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.sect h3{font-size:11.5px;letter-spacing:.22em;color:var(--gold);margin-bottom:10px;font-family:var(--mono)}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 34px;font-size:12.5px;line-height:1.65;color:var(--cream);
+  border-bottom:1px dashed rgba(43,58,125,.6)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:7px;
+  background:var(--gold);color:#1a1000;display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:800}
+.steps li b{color:var(--gold-hot)}
+.steps li:last-child{border-bottom:none}
+.note{font-size:11.5px;line-height:1.7;color:var(--slate);background:rgba(72,216,255,.07);
+  border-left:3px solid var(--cyan);padding:10px 13px;border-radius:0 10px 10px 0;margin-top:11px}
+.note b{color:var(--cyan)}
+.logbox{max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:11px;background:var(--void);padding:9px}
+.logrow{display:flex;gap:9px;font-family:var(--mono);font-size:10.5px;padding:4px 5px;border-radius:6px}
+.logrow:nth-child(odd){background:rgba(255,255,255,.026)}
+.logrow .t{color:var(--dim);flex:0 0 auto}
+.logrow .e{flex:1}
+.logrow.ok .e{color:var(--green)}.logrow.no .e{color:var(--red)}
+.logrow.wr .e{color:var(--gold)}.logrow.in .e{color:var(--cyan)}
+
+/* PIN */
+#pin .panel{width:min(400px,100%);text-align:center}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+.pinpad .key{padding:16px 0;font-size:20px}
+#pinDots{display:flex;gap:11px;justify-content:center;margin:16px 0 4px}
+.pd{width:15px;height:15px;border-radius:50%;border:2px solid var(--line);transition:.18s}
+.pd.on{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px var(--glow-a)}
+
+/* toast / banner */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);z-index:90;
+  display:flex;align-items:center;gap:13px;padding:13px 18px;border-radius:14px;
+  border:1px solid var(--gold);background:rgba(10,16,48,.97);box-shadow:var(--shadow);
+  font-family:var(--mono);font-size:12px;letter-spacing:.1em;transition:transform .34s cubic-bezier(.2,1.3,.4,1);max-width:92vw}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast button{background:none;border:none;color:var(--gold);font-family:var(--mono);font-size:12px;
+  letter-spacing:.14em;cursor:pointer;text-decoration:underline;font-weight:700}
+#tamper{position:fixed;top:0;left:0;right:0;z-index:80;padding:9px 16px;text-align:center;
+  background:linear-gradient(90deg,var(--red),#a30f22);color:#fff;font-family:var(--mono);
+  font-size:11px;letter-spacing:.16em;transform:translateY(-110%);transition:transform .3s}
+#tamper.show{transform:translateY(0)}
+#fsHint{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:65;
+  padding:9px 16px;border-radius:99px;border:1px solid var(--gold);background:rgba(10,16,48,.95);
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--gold);display:none;cursor:pointer}
+#fsHint.show{display:block;animation:pulse 2s infinite}
+
+/* scrollbary w palecie */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--void);border-radius:99px}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gold),var(--raise));border-radius:99px;
+  border:2px solid var(--void)}
+*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold-hot),var(--gold))}
+*{scrollbar-width:thin;scrollbar-color:var(--gold) var(--void)}
+
+/* responsywność */
+@media(max-width:820px){
+  .row.dig{grid-template-columns:repeat(5,1fr)}
+  .row.let{grid-template-columns:repeat(7,1fr)}
+  .slots{grid-template-columns:repeat(9,1fr);gap:4px}
+  .slot{min-height:44px;border-radius:9px}
+  .slot .idx{font-size:8px}
+}
+@media(max-width:560px){
+  header{padding:9px 12px;gap:9px}
+  .btxt b{font-size:11.5px;letter-spacing:.1em}
+  .btxt span{font-size:8.5px}
+  .mark{width:31px;height:31px}
+  #clock{font-size:15px}
+  .chip{padding:5px 9px;font-size:10px}
+  .ibtn{width:35px;height:35px;border-radius:10px}
+  .row.let{grid-template-columns:repeat(6,1fr)}
+  .slots{grid-template-columns:repeat(5,1fr)}
+  .slot{aspect-ratio:1/1.15;min-height:40px}
+  main{padding:10px 10px;gap:11px}
+  .card{padding:14px;border-radius:16px}
+  .hint{font-size:9px}
+}
+@media(max-height:520px){
+  main{gap:8px;padding:8px 12px}
+  .card{padding:12px}
+  .slot{min-height:38px}
+  .key{padding:7px 0}
+  .msg{margin:7px 0 2px;min-height:20px}
+  .hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.05ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="bg">
+  <div class="aur a1"></div><div class="aur a2"></div><div class="aur a3"></div>
+  <div id="grain"></div><div id="scan"></div>
+</div>
+<canvas id="snow"></canvas>
+<div id="vig"></div>
+<div id="dimmer"></div>
+<div id="tamper">⚠ WYKRYTO OPUSZCZENIE TERMINALA — ZDARZENIE ZAPISANE W LOGU</div>
+
+<div id="app">
+  <header>
+    <div class="brand" id="brand" title="Przytrzymaj 1 s — panel organizatora">
+      <svg class="mark" viewBox="0 0 48 48" fill="none">
+        <g class="ray">
+          <path d="M24 2v9M24 37v9M2 24h9M37 24h9M8.5 8.5l6.4 6.4M33.1 33.1l6.4 6.4M39.5 8.5l-6.4 6.4M14.9 33.1l-6.4 6.4"
+            stroke="var(--gold)" stroke-width="2.1" stroke-linecap="round" opacity=".8"/>
+        </g>
+        <path d="M24 9l3.9 9.6L38 22.5l-10.1 3.9L24 36l-3.9-9.6L10 22.5l10.1-3.9z"
+          fill="var(--gold-hot)" stroke="var(--gold)" stroke-width="1.3"/>
+        <circle cx="24" cy="22.5" r="3.1" fill="var(--void)" opacity=".55"/>
+      </svg>
+      <div class="btxt"><b>CENTRALA MIKOŁAJA</b><span>TERMINAL RESTARTU · WĘZEŁ 0</span></div>
+    </div>
+    <div class="hgap"></div>
+    <div class="chip" id="netChip"><i class="dot"></i><span id="netTxt">SYSTEM OFFLINE</span></div>
+    <div class="chip"><span style="color:var(--slate)">PODTRZYMANIE</span><b id="clock">12:00</b></div>
+    <button class="ibtn" id="sndBtn" title="Dźwięk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path id="wave1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path id="wave2" d="M19 5a10 10 0 0 1 0 14"/>
+        <line id="muteX" x1="22" y1="9" x2="16" y2="15" style="display:none"/><line id="muteX2" x1="16" y1="9" x2="22" y2="15" style="display:none"/>
+      </svg>
+    </button>
+    <button class="ibtn" id="fsBtn" title="Pełny ekran">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+      </svg>
+    </button>
+  </header>
+
+  <main>
+    <div class="card" id="card">
+      <div class="eyebrow">
+        <h1>WPROWADŹ <em>KOD RESTARTU</em></h1>
+        <div class="att"><span>PRÓBY</span><div class="pips" id="pips"></div></div>
+      </div>
+      <div class="slots" id="slots"></div>
+      <div class="msg" id="msg">KAŻDY WYDZIAŁ MA JEDEN ZNAK · POZYCJA = NUMER STACJI</div>
+    </div>
+
+    <div class="pad">
+      <div class="row dig" id="rowDig"></div>
+      <div class="row let" id="rowLet"></div>
+      <div class="row act">
+        <button class="key wide clr" id="kClr">WYCZYŚĆ</button>
+        <button class="key wide go" id="kGo" disabled>ZATWIERDŹ KOD ▸</button>
+      </div>
+    </div>
+    <div class="hint">NIE ODŁĄCZAJ ZASILANIA · NIE OPUSZCZAJ TERMINALA · WSZYSTKIE PRÓBY SĄ REJESTROWANE</div>
+  </main>
+</div>
+
+<div id="fsHint">⛶ PEŁNY EKRAN WYŁĄCZONY — DOTKNIJ, ABY PRZYWRÓCIĆ</div>
+
+<!-- SUKCES -->
+<div class="ov" id="win">
+  <div class="panel">
+    <svg id="winStar" viewBox="0 0 200 200" fill="none">
+      <g class="beam">
+        <g stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" opacity=".75">
+          <path d="M100 6v34M100 160v34M6 100h34M160 100h34"/>
+          <path d="M33 33l24 24M143 143l24 24M167 33l-24 24M57 143l-24 24"/>
+        </g>
+        <g stroke="var(--cyan)" stroke-width="1.4" stroke-linecap="round" opacity=".5">
+          <path d="M100 22v14M100 164v14M22 100h14M164 100h14"/>
+        </g>
+      </g>
+      <circle cx="100" cy="100" r="52" fill="var(--gold)" opacity=".14"/>
+      <circle cx="100" cy="100" r="34" fill="var(--gold)" opacity=".22"/>
+      <path class="core" d="M100 44l14.5 39.5L154 98l-39.5 14.5L100 152l-14.5-39.5L46 98l39.5-14.5z"
+        fill="var(--gold-hot)" stroke="var(--cream)" stroke-width="1.6"/>
+      <circle cx="100" cy="98" r="9" fill="var(--cream)" opacity=".9"/>
+    </svg>
+    <div class="win-h">SYSTEM ONLINE</div>
+    <div class="win-s">ŚWIATŁO WRÓCIŁO DO CENTRALI · GWIAZDA ZAPALONA</div>
+    <div class="win-code" id="winCode">— — —</div>
+    <div class="stats">
+      <div class="stat"><b id="stTime">00:00</b><span>CZAS</span></div>
+      <div class="stat"><b id="stTry">1</b><span>PRÓBA</span></div>
+      <div class="stat"><b id="stLeft">00:00</b><span>PODTRZYMANIE</span></div>
+    </div>
+    <div class="btnrow" style="justify-content:center">
+      <button class="btn green" id="winNext">NASTĘPNA GRUPA (PIN)</button>
+    </div>
+    <div class="note" style="text-align:left">Terminal pozostaje zapalony do końca gry. Kolejną grupę odblokowuje organizator po podaniu PIN-u.</div>
+  </div>
+</div>
+
+<!-- BLOKADA -->
+<div class="ov" id="lock">
+  <div class="panel">
+    <svg class="siren" viewBox="0 0 48 48" fill="none">
+      <path d="M24 4L44 40H4L24 4z" fill="rgba(255,45,75,.2)" stroke="var(--red)" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M24 17v11" stroke="var(--red)" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="24" cy="33.5" r="2.1" fill="var(--red)"/>
+    </svg>
+    <div class="lock-h">TERMINAL ZABLOKOWANY</div>
+    <div class="lock-s">WYCZERPANO LIMIT BŁĘDNYCH PRÓB<br>ODCZEKAJ LUB ZGŁOŚ SIĘ DO MIKOŁAJA</div>
+    <div id="lockTime">01:00</div>
+    <div class="lock-s" style="color:var(--dim)">ODBLOKOWANIE AUTOMATYCZNE PO ODLICZENIU</div>
+    <div class="btnrow" style="justify-content:center;margin-top:18px">
+      <button class="btn red" id="lockAdm">ODBLOKUJ (PIN ORGANIZATORA)</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN -->
+<div class="ov" id="pin">
+  <div class="panel">
+    <div class="adm-h" style="border:none;margin:0;padding:0">
+      <div><h2 style="color:var(--gold)">PIN ORGANIZATORA</h2><p>DOSTĘP TYLKO DLA OBSADY</p></div>
+      <button class="ibtn" id="pinClose">✕</button>
+    </div>
+    <div id="pinDots"><i class="pd"></i><i class="pd"></i><i class="pd"></i><i class="pd"></i></div>
+    <div class="msg" id="pinMsg">WPROWADŹ 4 CYFRY</div>
+    <div class="pinpad" id="pinPad"></div>
+  </div>
+</div>
+
+<!-- PANEL ORGANIZATORA -->
+<div class="ov" id="adm">
+  <div class="panel">
+    <div class="adm-h">
+      <div><h2>PANEL ORGANIZATORA</h2><p>KONFIGURACJA FINAŁU · ZMIANY ZAPISYWANE NA BIEŻĄCO</p></div>
+      <button class="ibtn" id="admClose">✕</button>
+    </div>
+
+    <div class="grid2">
+      <div class="fld">
+        <label>KOD RESTARTU (9 ZNAKÓW) <b id="codeLen">9</b></label>
+        <input type="text" id="cfgCode" maxlength="9" spellcheck="false" autocomplete="off">
+        <div class="btnrow">
+          <button class="btn gold" id="genCode">LOSUJ NOWY</button>
+          <button class="btn" id="copyCode">KOPIUJ</button>
+        </div>
+      </div>
+      <div class="fld">
+        <label>LIMIT PRÓB <b id="vTry">3</b></label>
+        <input type="range" id="cfgTry" min="1" max="9" step="1" value="3">
+        <label style="margin-top:12px">CZAS BLOKADY <b id="vLock">60 s</b></label>
+        <input type="range" id="cfgLock" min="10" max="600" step="10" value="60">
+      </div>
+      <div class="fld">
+        <label>PODTRZYMANIE (MIN) <b id="vTime">12</b></label>
+        <input type="range" id="cfgTime" min="1" max="60" step="1" value="12">
+        <div class="btnrow">
+          <button class="btn green" id="tStart">START ZEGARA</button>
+          <button class="btn" id="tStop">PAUZA</button>
+          <button class="btn" id="tReset">RESET</button>
+        </div>
+      </div>
+      <div class="fld">
+        <label>MOTYW KOLORYSTYCZNY</label>
+        <select id="cfgTheme">
+          <option value="midnight">Północ — indygo / złoto</option>
+          <option value="aurora">Zorza — zieleń / magenta</option>
+          <option value="ember">Żar — bordo / bursztyn</option>
+        </select>
+        <label style="margin-top:12px">ŚNIEG <b id="vSnow">120</b></label>
+        <input type="range" id="cfgSnow" min="0" max="300" step="10" value="120">
+      </div>
+      <div class="fld">
+        <label>DŹWIĘK</label>
+        <label class="sw"><input type="checkbox" id="cfgSnd" checked><i class="track"></i><span id="sndLbl">WŁĄCZONY</span></label>
+        <label style="margin-top:12px">GŁOŚNOŚĆ <b id="vVol">60%</b></label>
+        <input type="range" id="cfgVol" min="0" max="100" step="5" value="60">
+      </div>
+      <div class="fld">
+        <label>JASNOŚĆ EKRANU <b id="vBri">100%</b></label>
+        <input type="range" id="cfgBri" min="25" max="100" step="5" value="100">
+        <label style="margin-top:12px">PIN ORGANIZATORA</label>
+        <input type="text" id="cfgPin" maxlength="4" inputmode="numeric" spellcheck="false">
+      </div>
+    </div>
+
+    <div class="sect">
+      <h3>STAN ROZGRYWKI</h3>
+      <div class="btnrow">
+        <button class="btn gold" id="admNew">NOWA GRUPA (RESET PRÓB)</button>
+        <button class="btn green" id="admUnlock">ZWOLNIJ BLOKADĘ</button>
+        <button class="btn" id="admFs">PEŁNY EKRAN</button>
+        <button class="btn" id="admWake">NIE WYGASZAJ EKRANU</button>
+        <button class="btn red" id="admReset">RESET CAŁEGO TERMINALA</button>
+        <button class="btn" id="admExport">EKSPORT LOGU (JSON)</button>
+      </div>
+      <div class="note"><b>Nowa grupa</b> zeruje licznik prób i wpisany kod, ale zachowuje kod restartu i zegar. Używaj między patrolami. Blokada po wyczerpaniu prób zwalnia się sama po odliczeniu — wtedy próby wracają do limitu.</div>
+    </div>
+
+    <div class="sect">
+      <h3>BLOKADA URZĄDZENIA — crDroid / ANDROID</h3>
+      <ol class="steps">
+        <li>Otwórz ten plik w <b>Chrome</b> (lub Fully Kiosk Browser). Menu ⋮ → <b>Dodaj do ekranu głównego</b>. Uruchamiaj zawsze z ikony — startuje bez paska adresu.</li>
+        <li>Ustawienia → <b>Bezpieczeństwo</b> → <b>Przypinanie aplikacji</b> (App pinning) → włącz. Opcjonalnie zaznacz „Wymagaj odblokowania przed odpięciem”.</li>
+        <li>Włącz <b>pełny ekran</b> przyciskiem ⛶ w prawym górnym rogu tej aplikacji.</li>
+        <li>Otwórz widok ostatnich aplikacji (kwadrat / gest w górę i przytrzymanie) → dotknij ikony aplikacji na górze karty → <b>Przypnij</b>.</li>
+        <li>Odpięcie wymaga teraz <b>przytrzymania Wstecz + Ostatnie</b> i przejścia ekranu blokady. Ustaw mocny PIN blokady ekranu, którego uczestnicy nie znają.</li>
+        <li>Wyłącz powiadomienia, Bluetooth i dane mobilne. Zostaw tylko Wi-Fi lub tryb samolotowy. Podłącz ładowarkę — ekran pracuje non stop.</li>
+      </ol>
+      <div class="note"><b>Uczciwie:</b> sama strona w przeglądarce nie jest twardą blokadą systemową. Realną blokadę daje <b>przypinanie aplikacji + PIN ekranu blokady</b> (punkty 2–5). Aplikacja dodatkowo blokuje gesty, menu kontekstowe, zoom, cofanie i wygaszanie ekranu oraz <b>loguje każdą próbę opuszczenia terminala</b> — zobaczysz ją w dzienniku poniżej.</div>
+    </div>
+
+    <div class="sect">
+      <h3>DZIENNIK ZDARZEŃ</h3>
+      <div class="logbox" id="logBox"></div>
+      <div class="btnrow"><button class="btn red" id="logClear">WYCZYŚĆ DZIENNIK</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><span id="toastTxt"></span><button id="toastAct" style="display:none">COFNIJ</button></div>
+
+<script>
+"use strict";
+(function(){
+/* ==========================================================
+   STAN + TRWAŁOŚĆ
+   ========================================================== */
+const KEY="centrala_mikolaja_v1";
+const DEF={
+  code:"7K3R9X2Q5", tries:3, lockSec:60, minutes:12, theme:"midnight",
+  snow:120, sound:true, vol:60, bright:100, pin:"2412",
+  used:0, lockedUntil:0, solved:false, timerEnd:0, timerLeft:12*60*1000,
+  timerRunning:false, startedAt:0, log:[]
+};
+let S=Object.assign({},DEF);
+try{const raw=localStorage.getItem(KEY); if(raw){const p=JSON.parse(raw); if(p&&typeof p==="object") S=Object.assign(S,p);}}catch(e){}
+if(!Array.isArray(S.log)) S.log=[];
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},120);}
+function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const pad2=n=>String(n).padStart(2,"0");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fmt(ms){ms=Math.max(0,ms);const t=Math.ceil(ms/1000);return pad2(Math.floor(t/60))+":"+pad2(t%60);}
+function log(kind,text){
+  S.log.unshift({t:Date.now(),k:kind,m:text});
+  if(S.log.length>300) S.log.length=300;
+  save(); renderLog();
+}
+
+/* ==========================================================
+   AUDIO — Web Audio, bez plików zewnętrznych
+   ========================================================== */
+let AC=null,master=null;
+function audio(){
+  if(AC) return AC;
+  try{
+    const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+    AC=new C(); master=AC.createGain(); master.gain.value=(S.sound?S.vol:0)/100*0.5; master.connect(AC.destination);
+  }catch(e){AC=null;}
+  return AC;
+}
+function vol(){ if(master) master.gain.setTargetAtTime((S.sound?S.vol:0)/100*0.5, AC.currentTime, .02); }
+function beep(f,d,type,g,slide){
+  const c=audio(); if(!c||!S.sound) return;
+  if(c.state==="suspended") c.resume();
+  const o=c.createOscillator(),v=c.createGain();
+  o.type=type||"square"; o.frequency.setValueAtTime(f,c.currentTime);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,slide),c.currentTime+d);
+  v.gain.setValueAtTime(0,c.currentTime);
+  v.gain.linearRampToValueAtTime(g==null?.3:g,c.currentTime+.008);
+  v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);
+  o.connect(v); v.connect(master); o.start(); o.stop(c.currentTime+d+.03);
+}
+const SFX={
+  key(){beep(880,.045,"square",.16);},
+  del(){beep(420,.06,"square",.14);},
+  clr(){beep(300,.1,"sawtooth",.12,180);},
+  bad(){beep(150,.34,"sawtooth",.3,90); setTimeout(()=>beep(112,.4,"square",.24,70),90);},
+  lock(){[0,140,280,420].forEach((d,i)=>setTimeout(()=>beep(560-i*110,.3,"sawtooth",.3,120),d));},
+  tick(){beep(1400,.03,"sine",.1);},
+  win(){
+    const n=[523.25,659.25,783.99,1046.5,1318.5];
+    n.forEach((f,i)=>setTimeout(()=>{beep(f,.55,"triangle",.26);beep(f*2,.4,"sine",.09);},i*115));
+    setTimeout(()=>{beep(1046.5,1.5,"triangle",.2);beep(1567.98,1.5,"sine",.1);},640);
+  },
+  unlock(){beep(660,.12,"triangle",.2);setTimeout(()=>beep(990,.18,"triangle",.2),110);}
+};
+
+/* ==========================================================
+   CANVAS — śnieg + iskry sukcesu, jedna pętla rAF
+   ========================================================== */
+const cv=$("snow"),cx=cv.getContext("2d",{alpha:true});
+let W=0,H=0,DPR=1,flakes=[],sparks=[],raf=0,last=0;
+function sizeCanvas(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth; H=window.innerHeight;
+  cv.width=Math.floor(W*DPR); cv.height=Math.floor(H*DPR);
+  cv.style.width=W+"px"; cv.style.height=H+"px";
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  buildFlakes();
+}
+function buildFlakes(){
+  const n=clamp(S.snow|0,0,300);
+  flakes=[];
+  for(let i=0;i<n;i++){
+    flakes.push({x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()*2.4,
+      vy:9+Math.random()*30,vx:(Math.random()-.5)*10,ph:Math.random()*Math.PI*2,
+      a:.22+Math.random()*.55,sp:.4+Math.random()*1.1});
+  }
+}
+function burst(){
+  const cxp=W/2, cyp=H*0.42;
+  for(let i=0;i<170;i++){
+    const a=Math.random()*Math.PI*2, sp=70+Math.random()*430;
+    sparks.push({x:cxp,y:cyp,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-70,
+      life:1,dec:.35+Math.random()*.55,r:1.4+Math.random()*3.4,
+      c:Math.random()<.55?"gold":(Math.random()<.5?"green":"cyan")});
+  }
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function loop(ts){
+  raf=requestAnimationFrame(loop);
+  if(document.hidden){last=ts;return;}
+  const dt=Math.min(.05,(ts-last)/1000||0); last=ts;
+  cx.clearRect(0,0,W,H);
+  const cGold=css("--gold-hot")||"#ffd76a", cCream=css("--cream")||"#fff";
+  for(let i=0;i<flakes.length;i++){
+    const f=flakes[i];
+    f.ph+=dt*f.sp; f.y+=f.vy*dt; f.x+=(f.vx+Math.sin(f.ph)*13)*dt;
+    if(f.y>H+6){f.y=-6;f.x=Math.random()*W;}
+    if(f.x<-8)f.x=W+6; else if(f.x>W+8)f.x=-6;
+    cx.globalAlpha=f.a; cx.fillStyle=cCream;
+    cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.2832); cx.fill();
+  }
+  const cG=css("--green")||"#35f0a0", cC=css("--cyan")||"#48d8ff";
+  for(let i=sparks.length-1;i>=0;i--){
+    const p=sparks[i];
+    p.life-=dt*p.dec; if(p.life<=0){sparks.splice(i,1);continue;}
+    p.vy+=250*dt; p.vx*=.992; p.x+=p.vx*dt; p.y+=p.vy*dt;
+    cx.globalAlpha=Math.max(0,p.life);
+    cx.fillStyle=p.c==="gold"?cGold:(p.c==="green"?cG:cC);
+    cx.beginPath(); cx.arc(p.x,p.y,p.r*p.life,0,6.2832); cx.fill();
+  }
+  cx.globalAlpha=1;
+}
+sizeCanvas();
+window.addEventListener("resize",sizeCanvas);
+window.addEventListener("orientationchange",()=>setTimeout(sizeCanvas,220));
+raf=requestAnimationFrame(loop);
+
+/* ==========================================================
+   RENDER TERMINALA
+   ========================================================== */
+const ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZ", DIG="0123456789";
+let entry=[];
+const slotsEl=$("slots"), msgEl=$("msg"), pipsEl=$("pips"), goBtn=$("kGo"), cardEl=$("card");
+
+function buildSlots(){
+  slotsEl.innerHTML="";
+  for(let i=0;i<9;i++){
+    const d=document.createElement("div");
+    d.className="slot empty"; d.dataset.i=i;
+    d.innerHTML='<span class="idx">'+(i+1)+'</span>';
+    slotsEl.appendChild(d);
+  }
+}
+function renderSlots(state){
+  const kids=slotsEl.children;
+  for(let i=0;i<9;i++){
+    const el=kids[i]; if(!el) continue;
+    const ch=entry[i];
+    el.className="slot"+(ch?"":" empty")+(i===entry.length&&!S.solved?" active":"")+(state?" "+state:"");
+    const old=el.querySelector(".ch"); if(old) old.remove();
+    if(ch){const s=document.createElement("span");s.className="ch";s.textContent=ch;el.insertBefore(s,el.firstChild);}
+  }
+  goBtn.disabled = entry.length!==9 || S.solved || isLocked();
+}
+function renderPips(){
+  pipsEl.innerHTML="";
+  const left=Math.max(0,S.tries-S.used);
+  for(let i=0;i<S.tries;i++){
+    const p=document.createElement("i");
+    p.className="pip"+(i<S.used?" used":"")+(left===1&&i>=S.used?" last":"");
+    pipsEl.appendChild(p);
+  }
+}
+function setMsg(t,cls){ msgEl.textContent=t; msgEl.className="msg"+(cls?" "+cls:""); }
+
+function buildPad(){
+  const rd=$("rowDig"), rl=$("rowLet");
+  rd.innerHTML=""; rl.innerHTML="";
+  const mk=(label,cls,fn)=>{
+    const b=document.createElement("button");
+    b.className="key"+(cls?" "+cls:""); b.textContent=label; b.type="button";
+    b.addEventListener("click",ev=>{
+      const r=b.getBoundingClientRect(), s=document.createElement("span");
+      s.className="ripple"; const sz=Math.max(r.width,r.height);
+      s.style.width=s.style.height=sz+"px";
+      s.style.left=(ev.clientX-r.left-sz/2)+"px"; s.style.top=(ev.clientY-r.top-sz/2)+"px";
+      b.appendChild(s); setTimeout(()=>s.remove(),520);
+      b.classList.add("hit"); setTimeout(()=>b.classList.remove("hit"),110);
+      fn();
+    });
+    return b;
+  };
+  for(const d of DIG) rd.appendChild(mk(d,"",()=>push(d)));
+  for(const c of ALPHA) rl.appendChild(mk(c,"",()=>push(c)));
+  rl.appendChild(mk("⌫","del",pop));
+}
+function push(c){
+  if(S.solved||isLocked()) return;
+  if(entry.length>=9){ setMsg("KOMPLET 9 ZNAKÓW — ZATWIERDŹ LUB POPRAW","warn"); SFX.del(); return; }
+  entry.push(c); SFX.key(); renderSlots();
+  setMsg(entry.length===9?"KOD KOMPLETNY — NACIŚNIJ ZATWIERDŹ":"WPROWADZONO "+entry.length+" / 9 ZNAKÓW", entry.length===9?"good":"");
+}
+function pop(){
+  if(S.solved||isLocked()) return;
+  if(!entry.length) return;
+  entry.pop(); SFX.del(); renderSlots();
+  setMsg("WPROWADZONO "+entry.length+" / 9 ZNAKÓW");
+}
+function clearEntry(){
+  if(S.solved||isLocked()) return;
+  entry=[]; SFX.clr(); renderSlots(); setMsg("WYCZYSZCZONO — WPROWADŹ KOD OD NOWA");
+}
+
+/* ==========================================================
+   WALIDACJA / BLOKADA / SUKCES
+   ========================================================== */
+function isLocked(){ return S.lockedUntil>Date.now(); }
+function normalize(s){ return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,9); }
+
+function submit(){
+  if(S.solved||isLocked()) return;
+  if(entry.length!==9){ setMsg("KOD MUSI MIEĆ DOKŁADNIE 9 ZNAKÓW","bad"); SFX.del(); return; }
+  const got=entry.join(""), want=normalize(S.code);
+  if(got===want){ win(); }
+  else{
+    S.used++; saveNow();
+    log("no","BŁĘDNY KOD: "+got+" (próba "+S.used+"/"+S.tries+")");
+    SFX.bad(); renderSlots("bad"); renderPips();
+    cardEl.classList.remove("err"); void cardEl.offsetWidth; cardEl.classList.add("err");
+    const left=S.tries-S.used;
+    if(left<=0){ engageLock(); }
+    else{
+      setMsg("KOD ODRZUCONY — POZOSTAŁO PRÓB: "+left,"bad");
+      setTimeout(()=>{ entry=[]; renderSlots(); setMsg("SPRÓBUJ PONOWNIE — POZOSTAŁO PRÓB: "+left,"warn"); },900);
+    }
+  }
+}
+function engageLock(){
+  S.lockedUntil=Date.now()+S.lockSec*1000; saveNow();
+  log("wr","TERMINAL ZABLOKOWANY na "+S.lockSec+" s");
+  SFX.lock(); entry=[]; renderSlots(); $("lock").classList.add("show"); tickLock();
+}
+function tickLock(){
+  if(!isLocked()){
+    $("lock").classList.remove("show");
+    S.lockedUntil=0; S.used=0; saveNow();
+    renderPips(); renderSlots(); SFX.unlock();
+    setMsg("BLOKADA ZDJĘTA — PRÓBY PRZYWRÓCONE","good");
+    log("in","Blokada zdjęta automatycznie");
+    return;
+  }
+  $("lockTime").textContent=fmt(S.lockedUntil-Date.now());
+}
+function win(){
+  S.solved=true; S.timerRunning=false;
+  if(!S.startedAt) S.startedAt=Date.now();
+  saveNow();
+  const el=Date.now()-S.startedAt;
+  log("ok","KOD POPRAWNY: "+entry.join("")+" — SYSTEM ONLINE");
+  SFX.win(); burst(); renderSlots("good");
+  $("winCode").textContent=entry.join("").split("").join(" ");
+  $("stTime").textContent=fmt(el);
+  $("stTry").textContent=String(S.used+1);
+  $("stLeft").textContent=fmt(S.timerLeft);
+  $("netChip").classList.add("on"); $("netTxt").textContent="SYSTEM ONLINE";
+  $("win").classList.add("show");
+  setMsg("KOD PRZYJĘTY — CENTRALA URUCHOMIONA","good");
+}
+
+/* ==========================================================
+   ZEGAR PODTRZYMANIA
+   ========================================================== */
+let lastTickSec=-1;
+function tickClock(){
+  if(S.timerRunning && S.timerEnd){
+    S.timerLeft=Math.max(0,S.timerEnd-Date.now());
+    if(S.timerLeft<=0){ S.timerRunning=false; S.timerEnd=0; saveNow();
+      log("wr","PODTRZYMANIE WYCZERPANE"); setMsg("PODTRZYMANIE WYCZERPANE — ZGŁOŚ SIĘ DO MIKOŁAJA","bad"); }
+  }
+  const c=$("clock"); c.textContent=fmt(S.timerLeft);
+  const s=Math.ceil(S.timerLeft/1000);
+  c.className = s<=60?"crit":(s<=300?"warn":"");
+  if(S.timerRunning && s<=10 && s>0 && s!==lastTickSec){ lastTickSec=s; SFX.tick(); }
+  if(isLocked()) tickLock();
+}
+setInterval(tickClock,250);
+
+/* ==========================================================
+   TOAST + UNDO
+   ========================================================== */
+let toastT=0, undoFn=null;
+function toast(txt,undo){
+  $("toastTxt").textContent=txt;
+  const b=$("toastAct"); undoFn=undo||null; b.style.display=undo?"block":"none";
+  $("toast").classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>$("toast").classList.remove("show"),undo?6000:2800);
+}
+$("toastAct").addEventListener("click",()=>{ if(undoFn){undoFn();undoFn=null;} $("toast").classList.remove("show"); });
+
+/* ==========================================================
+   PIN
+   ========================================================== */
+let pinBuf="", pinAction=null;
+function openPin(action){
+  pinBuf=""; pinAction=action; renderPin();
+  $("pinMsg").textContent="WPROWADŹ 4 CYFRY"; $("pinMsg").className="msg";
+  $("pin").classList.add("show");
+}
+function renderPin(){
+  const d=$("pinDots").children;
+  for(let i=0;i<4;i++) d[i].className="pd"+(i<pinBuf.length?" on":"");
+}
+function buildPinPad(){
+  const p=$("pinPad"); p.innerHTML="";
+  ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].forEach(k=>{
+    const b=document.createElement("button"); b.className="key"; b.type="button"; b.textContent=k;
+    if(k==="✓") b.classList.add("go"); if(k==="⌫") b.classList.add("del");
+    b.addEventListener("click",()=>{
+      if(k==="⌫"){pinBuf=pinBuf.slice(0,-1);SFX.del();renderPin();return;}
+      if(k==="✓"){checkPin();return;}
+      if(pinBuf.length<4){pinBuf+=k;SFX.key();renderPin();if(pinBuf.length===4)setTimeout(checkPin,180);}
+    });
+    p.appendChild(b);
+  });
+}
+function checkPin(){
+  if(pinBuf.length<4) return;
+  if(pinBuf===String(S.pin)){
+    SFX.unlock(); $("pin").classList.remove("show");
+    log("in","Dostęp organizatora przyznany");
+    const a=pinAction; pinAction=null; pinBuf="";
+    if(a==="adm") $("adm").classList.add("show");
+    else if(a==="unlock"){ S.lockedUntil=0;S.used=0;saveNow();$("lock").classList.remove("show");renderPips();renderSlots();setMsg("ODBLOKOWANO PRZEZ ORGANIZATORA","good");log("in","Blokada zdjęta ręcznie"); }
+    else if(a==="next"){ nextGroup(); }
+  }else{
+    SFX.bad(); pinBuf=""; renderPin();
+    $("pinMsg").textContent="BŁĘDNY PIN"; $("pinMsg").className="msg bad";
+    log("wr","Błędny PIN organizatora");
+  }
+}
+$("pinClose").addEventListener("click",()=>{$("pin").classList.remove("show");pinBuf="";pinAction=null;});
+
+/* ==========================================================
+   PANEL ORGANIZATORA
+   ========================================================== */
+function nextGroup(){
+  const snap=JSON.parse(JSON.stringify(S));
+  S.used=0; S.solved=false; S.lockedUntil=0; entry=[];
+  $("win").classList.remove("show"); $("lock").classList.remove("show");
+  $("netChip").classList.remove("on"); $("netTxt").textContent="SYSTEM OFFLINE";
+  saveNow(); renderPips(); renderSlots();
+  setMsg("NOWA GRUPA — WPROWADŹ KOD RESTARTU");
+  log("in","Nowa grupa — licznik prób wyzerowany");
+  toast("PRZYGOTOWANO TERMINAL DLA NOWEJ GRUPY",()=>{S=snap;entry=[];saveNow();applyAll();toast("PRZYWRÓCONO POPRZEDNI STAN");});
+}
+function renderLog(){
+  const box=$("logBox"); if(!box) return;
+  if(!S.log.length){ box.innerHTML='<div class="logrow"><span class="e" style="color:var(--dim)">Brak zdarzeń.</span></div>'; return; }
+  box.innerHTML=S.log.slice(0,120).map(e=>{
+    const d=new Date(e.t);
+    return '<div class="logrow '+e.k+'"><span class="t">'+pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds())+'</span><span class="e">'+String(e.m).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))+'</span></div>';
+  }).join("");
+}
+function applyAll(){
+  document.documentElement.setAttribute("data-theme",S.theme);
+  $("dimmer").style.opacity=String((100-S.bright)/100*0.75);
+  $("cfgCode").value=S.code; $("codeLen").textContent=String(normalize(S.code).length);
+  $("cfgTry").value=S.tries; $("vTry").textContent=S.tries;
+  $("cfgLock").value=S.lockSec; $("vLock").textContent=S.lockSec+" s";
+  $("cfgTime").value=S.minutes; $("vTime").textContent=S.minutes;
+  $("cfgTheme").value=S.theme;
+  $("cfgSnow").value=S.snow; $("vSnow").textContent=S.snow;
+  $("cfgSnd").checked=S.sound; $("sndLbl").textContent=S.sound?"WŁĄCZONY":"WYCISZONY";
+  $("cfgVol").value=S.vol; $("vVol").textContent=S.vol+"%";
+  $("cfgBri").value=S.bright; $("vBri").textContent=S.bright+"%";
+  $("cfgPin").value=S.pin;
+  updateSndIcon(); vol(); buildFlakes(); renderPips(); renderSlots(); renderLog(); tickClock();
+  if(S.solved){ $("win").classList.add("show"); $("netChip").classList.add("on"); $("netTxt").textContent="SYSTEM ONLINE"; }
+  if(isLocked()){ $("lock").classList.add("show"); tickLock(); }
+}
+function updateSndIcon(){
+  const on=S.sound;
+  $("sndBtn").classList.toggle("off",!on);
+  $("wave1").style.display=on?"":"none"; $("wave2").style.display=on?"":"none";
+  $("muteX").style.display=on?"none":""; $("muteX2").style.display=on?"none":"";
+}
+function randCode(){
+  const set="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s="";
+  const buf=new Uint32Array(9);
+  if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(buf);
+  for(let i=0;i<9;i++){ const r=(window.crypto&&crypto.getRandomValues)?buf[i]:Math.floor(Math.random()*1e9); s+=set[r%set.length]; }
+  return s;
+}
+
+/* long-press na logo */
+let lpT=0;
+const brand=$("brand");
+const lpStart=e=>{e.preventDefault();clearTimeout(lpT);lpT=setTimeout(()=>{openPin("adm");},900);};
+const lpEnd=()=>clearTimeout(lpT);
+brand.addEventListener("pointerdown",lpStart);
+brand.addEventListener("pointerup",lpEnd);
+brand.addEventListener("pointerleave",lpEnd);
+brand.addEventListener("pointercancel",lpEnd);
+
+/* bindy panelu */
+$("admClose").addEventListener("click",()=>$("adm").classList.remove("show"));
+$("cfgCode").addEventListener("input",e=>{
+  const v=normalize(e.target.value); e.target.value=v; S.code=v; $("codeLen").textContent=String(v.length); save();
+});
+$("genCode").addEventListener("click",()=>{
+  S.code=randCode(); $("cfgCode").value=S.code; $("codeLen").textContent="9"; saveNow();
+  log("in","Wylosowano nowy kod: "+S.code); toast("NOWY KOD: "+S.code); SFX.unlock();
+});
+$("copyCode").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText(S.code); toast("SKOPIOWANO KOD"); }
+  catch(e){ const t=document.createElement("textarea");t.value=S.code;document.body.appendChild(t);t.select();
+    try{document.execCommand("copy");toast("SKOPIOWANO KOD");}catch(_){toast("KOPIOWANIE NIEDOSTĘPNE");}t.remove(); }
+});
+$("cfgTry").addEventListener("input",e=>{S.tries=+e.target.value;$("vTry").textContent=S.tries;renderPips();save();});
+$("cfgLock").addEventListener("input",e=>{S.lockSec=+e.target.value;$("vLock").textContent=S.lockSec+" s";save();});
+$("cfgTime").addEventListener("input",e=>{
+  S.minutes=+e.target.value;$("vTime").textContent=S.minutes;
+  if(!S.timerRunning){S.timerLeft=S.minutes*60000;} save(); tickClock();
+});
+$("cfgTheme").addEventListener("change",e=>{S.theme=e.target.value;document.documentElement.setAttribute("data-theme",S.theme);save();});
+$("cfgSnow").addEventListener("input",e=>{S.snow=+e.target.value;$("vSnow").textContent=S.snow;buildFlakes();save();});
+$("cfgSnd").addEventListener("change",e=>{S.sound=e.target.checked;$("sndLbl").textContent=S.sound?"WŁĄCZONY":"WYCISZONY";updateSndIcon();vol();save();if(S.sound)SFX.key();});
+$("cfgVol").addEventListener("input",e=>{S.vol=+e.target.value;$("vVol").textContent=S.vol+"%";vol();save();});
+$("cfgBri").addEventListener("input",e=>{S.bright=+e.target.value;$("vBri").textContent=S.bright+"%";$("dimmer").style.opacity=String((100-S.bright)/100*0.75);save();});
+$("cfgPin").addEventListener("input",e=>{const v=e.target.value.replace(/\D/g,"").slice(0,4);e.target.value=v;if(v.length===4){S.pin=v;save();}});
+$("tStart").addEventListener("click",()=>{
+  if(S.timerLeft<=0) S.timerLeft=S.minutes*60000;
+  S.timerEnd=Date.now()+S.timerLeft; S.timerRunning=true;
+  if(!S.startedAt) S.startedAt=Date.now();
+  saveNow(); tickClock(); log("in","Zegar podtrzymania uruchomiony"); toast("ZEGAR URUCHOMIONY"); SFX.unlock();
+});
+$("tStop").addEventListener("click",()=>{S.timerRunning=false;S.timerEnd=0;saveNow();log("in","Zegar wstrzymany");toast("ZEGAR WSTRZYMANY");});
+$("tReset").addEventListener("click",()=>{S.timerRunning=false;S.timerEnd=0;S.timerLeft=S.minutes*60000;saveNow();tickClock();toast("ZEGAR ZRESETOWANY");});
+$("admNew").addEventListener("click",nextGroup);
+$("admUnlock").addEventListener("click",()=>{S.lockedUntil=0;S.used=0;saveNow();$("lock").classList.remove("show");renderPips();renderSlots();setMsg("ODBLOKOWANO PRZEZ ORGANIZATORA","good");log("in","Blokada zdjęta ręcznie");SFX.unlock();toast("BLOKADA ZDJĘTA");});
+$("admFs").addEventListener("click",goFs);
+$("admWake").addEventListener("click",reqWake);
+$("admReset").addEventListener("click",()=>{
+  const snap=JSON.parse(JSON.stringify(S));
+  S.used=0;S.solved=false;S.lockedUntil=0;S.timerRunning=false;S.timerEnd=0;
+  S.timerLeft=S.minutes*60000;S.startedAt=0;entry=[];
+  $("win").classList.remove("show");$("lock").classList.remove("show");
+  $("netChip").classList.remove("on");$("netTxt").textContent="SYSTEM OFFLINE";
+  saveNow();applyAll();setMsg("TERMINAL ZRESETOWANY — WPROWADŹ KOD");
+  log("wr","Pełny reset terminala");
+  toast("TERMINAL ZRESETOWANY",()=>{S=snap;entry=[];saveNow();applyAll();toast("PRZYWRÓCONO STAN");});
+});
+$("admExport").addEventListener("click",()=>{
+  const data={kod:S.code,limitProb:S.tries,wygenerowano:new Date().toISOString(),
+    zdarzenia:S.log.map(e=>({czas:new Date(e.t).toISOString(),typ:e.k,opis:e.m}))};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="centrala-log-"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000); toast("WYEXPORTOWANO DZIENNIK");
+});
+$("logClear").addEventListener("click",()=>{
+  const snap=S.log.slice(); S.log=[]; saveNow(); renderLog();
+  toast("DZIENNIK WYCZYSZCZONY",()=>{S.log=snap;saveNow();renderLog();toast("PRZYWRÓCONO DZIENNIK");});
+});
+$("lockAdm").addEventListener("click",()=>openPin("unlock"));
+$("winNext").addEventListener("click",()=>openPin("next"));
+
+/* ==========================================================
+   PEŁNY EKRAN / WAKE LOCK / ANTY-WYJŚCIE
+   ========================================================== */
+function goFs(){
+  const el=document.documentElement;
+  const fn=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+  if(fn){ try{ const p=fn.call(el); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+  if(screen.orientation&&screen.orientation.lock){ try{ screen.orientation.lock("landscape").catch(()=>{}); }catch(e){} }
+}
+function fsOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement); }
+document.addEventListener("fullscreenchange",()=>{ $("fsHint").classList.toggle("show",!fsOn()); });
+$("fsBtn").addEventListener("click",()=>{ if(fsOn()){ (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); } else goFs(); });
+$("fsHint").addEventListener("click",goFs);
+
+let wake=null;
+async function reqWake(){
+  try{ if("wakeLock" in navigator){ wake=await navigator.wakeLock.request("screen");
+    wake.addEventListener("release",()=>{wake=null;}); toast("EKRAN NIE BĘDZIE WYGASANY"); }
+    else toast("WAKE LOCK NIEDOSTĘPNY — WYŁĄCZ WYGASZANIE W USTAWIENIACH"); }
+  catch(e){ toast("WAKE LOCK ODRZUCONY — WYŁĄCZ WYGASZANIE RĘCZNIE"); }
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){ saveNow(); }
+  else{
+    if(wake===null&&"wakeLock" in navigator){ reqWake(); }
+    if(!S.solved){
+      log("wr","Opuszczono terminal (zmiana widoczności)");
+      const t=$("tamper"); t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),4200);
+    }
+    last=performance.now();
+  }
+});
+window.addEventListener("pagehide",saveNow);
+window.addEventListener("beforeunload",e=>{ saveNow(); if(!S.solved){ e.preventDefault(); e.returnValue=""; return ""; } });
+try{ history.pushState({k:1},"",location.href); }catch(e){}
+window.addEventListener("popstate",()=>{ try{ history.pushState({k:1},"",location.href); }catch(e){} });
+["contextmenu","selectstart","dragstart","gesturestart","gesturechange","dblclick"].forEach(ev=>
+  document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
+document.addEventListener("keydown",e=>{
+  const k=e.key;
+  if(k==="Escape"||k==="F5"||k==="F11"||k==="F12"||((e.ctrlKey||e.metaKey)&&["r","R","w","W","u","U","s","S","p","P","t","T","n","N"].includes(k))){
+    e.preventDefault(); e.stopPropagation(); return false;
+  }
+  const tag=(e.target&&e.target.tagName)||"";
+  if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA") return;
+  if(/^[a-zA-Z0-9]$/.test(k)){ push(k.toUpperCase()); e.preventDefault(); }
+  else if(k==="Backspace"){ pop(); e.preventDefault(); }
+  else if(k==="Enter"){ submit(); e.preventDefault(); }
+  else if(k==="Delete"){ clearEntry(); e.preventDefault(); }
+},true);
+
+/* pierwszy gest → audio + wake lock */
+let booted=false;
+function firstGesture(){
+  if(booted) return; booted=true;
+  audio(); if(AC&&AC.state==="suspended") AC.resume(); vol();
+  reqWake();
+  if(!S.startedAt){ S.startedAt=Date.now(); save(); }
+}
+document.addEventListener("pointerdown",firstGesture,{once:true});
+document.addEventListener("keydown",firstGesture,{once:true});
+
+/* ==========================================================
+   START
+   ========================================================== */
+$("kClr").addEventListener("click",clearEntry);
+$("kGo").addEventListener("click",submit);
+$("sndBtn").addEventListener("click",()=>{
+  S.sound=!S.sound; $("sndLbl").textContent=S.sound?"WŁĄCZONY":"WYCISZONY";
+  $("cfgSnd").checked=S.sound; updateSndIcon(); vol(); save();
+  if(S.sound){ audio(); if(AC&&AC.state==="suspended")AC.resume(); SFX.key(); }
+  toast(S.sound?"DŹWIĘK WŁĄCZONY":"DŹWIĘK WYCISZONY");
+});
+buildSlots(); buildPad(); buildPinPad(); applyAll();
+if(!S.timerLeft) S.timerLeft=S.minutes*60000;
+if(S.timerRunning&&S.timerEnd) S.timerLeft=Math.max(0,S.timerEnd-Date.now());
+tickClock();
+if(!S.log.length) log("in","Terminal uruchomiony — oczekiwanie na kod restartu");
+setMsg(S.solved?"CENTRALA URUCHOMIONA":"KAŻDY WYDZIAŁ MA JEDEN ZNAK · POZYCJA = NUMER STACJI", S.solved?"good":"");
+renderSlots();
+})();
+</script>
+</body>
+</html>
